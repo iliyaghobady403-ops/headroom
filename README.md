@@ -19,15 +19,11 @@ It reads the logs your tools already write. Nothing leaves your machine, there i
 Needs Node.js 22.18 or newer.
 
 ```sh
-npm install -g https://github.com/iliyaghobady403-ops/headroom/releases/download/v1.0.0/headroom-quota-1.0.0.tgz
+npm install -g https://github.com/iliyaghobady403-ops/headroom/releases/latest/download/headroom.tgz
 headroom
 ```
 
-Or straight from the repository (builds on install):
-
-```sh
-npm install -g github:iliyaghobady403-ops/headroom
-```
+That URL always points at the newest release. To pin a version, use the versioned file from the [releases page](https://github.com/iliyaghobady403-ops/headroom/releases), for example `headroom-quota-1.0.1.tgz`. The package has no install scripts and no dependencies.
 
 Try it without any logs of your own: `headroom demo` runs the live view on generated sample data.
 

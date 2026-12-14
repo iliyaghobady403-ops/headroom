@@ -20,5 +20,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 || gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --notes "See README for install instructions."
-          gh release upload "$GITHUB_REF_NAME" headroom-quota-*.tgz --clobber
+          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 || gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --notes-file RELEASE_NOTES.md
+          cp headroom-quota-*.tgz headroom.tgz
+          gh release upload "$GITHUB_REF_NAME" headroom-quota-*.tgz headroom.tgz --clobber

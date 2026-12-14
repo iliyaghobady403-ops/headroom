@@ -1,6 +1,6 @@
 {
   "name": "headroom-quota",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "See how much of your Claude Code, Codex and Gemini CLI quota is left: real 5-hour and weekly %, burn rate, when you will hit the limit and what used it. Local, zero dependencies.",
   "type": "module",
   "bin": {
@@ -29,7 +29,7 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "node --test --test-reporter=spec \"test/*.test.ts\"",
     "screenshots": "node scripts/screenshots.mjs",
-    "prepare": "npm run build"
+    "prepack": "npm run build"
   },
   "keywords": [
     "claude-code",
