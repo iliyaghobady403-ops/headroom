@@ -47,6 +47,7 @@ export function statusText(input: StatuslineInput, now = Date.now(), timeZone?: 
   const f = { now, timeZone };
   const seg = (name: string, w: any, withDay: boolean) => {
     if (!w || typeof w.used_percentage !== "number") return "";
+    if (w.resets_at && w.resets_at * 1000 <= now) return name + " reset"; // stale reading from before the reset
     const reset = w.resets_at ? " ↻" + (withDay ? clock(w.resets_at * 1000, f, true) : dur(w.resets_at * 1000 - now)) : "";
     return name + " " + pct(w.used_percentage, 0) + reset;
   };
@@ -62,7 +63,7 @@ export function runStatusline(stdinText: string, file: string, opts: { wrap?: st
   const ours = statusText(input, now, opts.timeZone);
   if (!opts.wrap) return ours;
   const res = spawnSync(opts.wrap, { shell: true, input: stdinText, encoding: "utf8", timeout: 3000 });
-  const theirs = (res.stdout ?? "").replace(/\n+$/, "");
+  const theirs = (res.stdout ?? "").replace(/[\r\n]+$/, "");
   return theirs ? theirs + "  " + ours : ours;
 }
 

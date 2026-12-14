@@ -47,12 +47,13 @@ test("statusline text", () => {
   assert.equal(statusText(input, now, "UTC").split("  ")[0], "5h 43% ↻2h 05m");
   assert.match(statusText(input, now, "UTC"), /wk 61% ↻\w{3} \d\d:\d\d/);
   assert.match(statusText({}, now), /waiting for rate limits/);
+  assert.equal(statusText(input, 1797152400 * 1000 + 1000, "UTC").split("  ")[0], "5h reset", "a reading from before the reset is not shown as current");
 });
 
 test("statusline never breaks on bad input and can wrap an existing command", () => {
   const file = join(tmp(), "r.jsonl");
   assert.match(runStatusline("not json", file), /waiting/);
-  const out = runStatusline(JSON.stringify(input), file, { wrap: "echo my-line" });
+  const out = runStatusline(JSON.stringify(input), file, { wrap: "echo my-line", now: 1797152400 * 1000 - 3_600_000 });
   assert.match(out, /^my-line  5h 43%/);
 });
 
