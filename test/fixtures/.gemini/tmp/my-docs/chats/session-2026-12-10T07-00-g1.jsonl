@@ -1,0 +1,5 @@
+{"sessionId":"g-1","projectHash":"abc123","startTime":"2026-12-10T07:00:00.000Z","lastUpdated":"2026-12-10T07:05:00.000Z","kind":"main"}
+{"id":"m1","timestamp":"2026-12-10T07:00:00.000Z","type":"user","content":[{"text":"explain this repo"}]}
+{"id":"m2","timestamp":"2026-12-10T07:00:10.000Z","type":"gemini","model":"gemini-3-pro-preview","content":[{"text":"..."}],"thoughts":[],"tokens":{"input":1000,"output":100,"cached":0,"thoughts":50,"tool":0,"total":1150}}
+{"id":"m2","timestamp":"2026-12-10T07:00:10.000Z","type":"gemini","model":"gemini-3-pro-preview","tokens":{"input":12000,"output":300,"cached":8000,"thoughts":100,"tool":0,"total":12400}}
+{"id":"m3","timestamp":"2026-12-10T07:02:00.000Z","type":"gemini","model":"gemini-2.5-flash","content":[{"text":"ok"}],"tokens":{"input":5000,"output":200,"cached":0,"thoughts":0,"tool":0,"total":5200}}

@@ -1,0 +1,29 @@
+{
+  "sessionId": "g-legacy",
+  "projectHash": "abc123",
+  "startTime": "2026-12-09T07:00:00.000Z",
+  "lastUpdated": "2026-12-09T07:05:00.000Z",
+  "messages": [
+    {
+      "id": "x1",
+      "timestamp": "2026-12-09T07:00:00.000Z",
+      "type": "user",
+      "content": "hi"
+    },
+    {
+      "id": "x2",
+      "timestamp": "2026-12-09T07:00:05.000Z",
+      "type": "gemini",
+      "model": "gemini-2.5-pro",
+      "content": "hello",
+      "tokens": {
+        "input": 2000,
+        "output": 100,
+        "cached": 500,
+        "thoughts": 0,
+        "tool": 0,
+        "total": 2100
+      }
+    }
+  ]
+}

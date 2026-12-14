@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>headroom: AI coding quota</title>
+<meta name="description" content="Local view of your Claude Code, Codex and Gemini CLI usage windows.">
+<meta name="color-scheme" content="light dark">
+<style>
+:root {
+  --bg: #eef1ec; --panel: #f8faf6; --ink: #1d2420; --ink-2: #3b4540; --muted: #66706a; --rule: #d3d9d2;
+  --used: #1f6f5c; --used-soft: #cfe3db; --proj: #8a938d; --warn: #a86a12; --hot: #b23a2e; --hot-soft: #f3d9d5;
+  --font: "IBM Plex Sans Condensed", "Roboto Condensed", "Arial Narrow", system-ui, sans-serif;
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px;
+  --r: 4px;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #151a17; --panel: #1c221e; --ink: #e3e8e2; --ink-2: #c3ccc5; --muted: #94a09a; --rule: #2e3631;
+    --used: #5fb39b; --used-soft: #23392f; --proj: #7d8781; --warn: #d9a441; --hot: #e2685b; --hot-soft: #3a2421; }
+}
+* { box-sizing: border-box; }
+html { font-family: var(--font); font-size: 16px; color: var(--ink); background: var(--bg); font-variant-numeric: tabular-nums; }
+body { margin: 0; }
+.page { max-width: 1180px; margin: 0 auto; padding: var(--s5) var(--s5) var(--s7); }
+header.top { display: flex; align-items: baseline; gap: var(--s4); padding-bottom: var(--s4); border-bottom: 2px solid var(--ink); }
+header.top h1 { font-size: 1.75rem; font-weight: 600; letter-spacing: -0.02em; margin: 0; }
+header.top .sub { color: var(--muted); }
+header.top .right { margin-left: auto; color: var(--muted); font-size: 0.875rem; text-align: right; }
+.sample { color: var(--warn); font-weight: 600; }
+section.agent { padding: var(--s6) 0 var(--s5); border-bottom: 1px solid var(--rule); }
+.agent-head { display: flex; align-items: baseline; gap: var(--s4); margin-bottom: var(--s4); }
+.agent-head h2 { font-size: 1.25rem; font-weight: 600; margin: 0; }
+.agent-head .meta { color: var(--muted); font-size: 0.875rem; }
+.win { display: grid; grid-template-columns: 220px 1fr; gap: var(--s5); padding: var(--s4) 0; border-top: 1px solid var(--rule); }
+.win:first-of-type { border-top: 0; }
+.win .label { color: var(--ink-2); font-weight: 500; }
+.big { font-size: 2.75rem; font-weight: 500; letter-spacing: -0.03em; line-height: 1.05; margin: var(--s1) 0 var(--s2); }
+.big.warn { color: var(--warn); } .big.hot { color: var(--hot); } .big.none { color: var(--muted); font-size: 1.5rem; }
+.facts { list-style: none; margin: 0; padding: 0; font-size: 0.875rem; color: var(--muted); line-height: 1.6; }
+.facts strong { color: var(--ink); font-weight: 500; }
+.facts .alarm { color: var(--hot); font-weight: 600; }
+.chart svg { display: block; width: 100%; height: 168px; overflow: visible; }
+.chart text { font-family: var(--font); font-size: 12px; fill: var(--muted); }
+.chart .grid { stroke: var(--rule); stroke-width: 1; }
+.chart .limit { stroke: var(--ink); stroke-width: 1; stroke-dasharray: 2 3; }
+.chart .area { fill: var(--used-soft); }
+.chart .line { fill: none; stroke: var(--used); stroke-width: 2; stroke-linejoin: round; }
+.chart .proj { fill: none; stroke: var(--proj); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.chart .proj.hot { stroke: var(--hot); }
+.chart .now { stroke: var(--ink); stroke-width: 1; }
+.chart .hit { fill: var(--hot); }
+.chart .nodata { font-size: 14px; }
+.where { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s5); margin-top: var(--s4); padding-top: var(--s4); border-top: 1px solid var(--rule); }
+.where h3 { font-size: 0.875rem; font-weight: 600; margin: 0 0 var(--s2); color: var(--ink-2); }
+.where h3 span { font-weight: 400; color: var(--muted); }
+.share { display: grid; grid-template-columns: 1fr auto; gap: 2px var(--s3); font-size: 0.875rem; margin-bottom: var(--s2); }
+.share .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.share .val { color: var(--muted); }
+.share .track { grid-column: 1 / -1; height: 4px; background: var(--rule); border-radius: 2px; }
+.share .track i { display: block; height: 100%; background: var(--used); border-radius: 2px; }
+.note { font-size: 0.875rem; color: var(--muted); margin: var(--s3) 0 0; max-width: 72ch; }
+.note b { color: var(--warn); font-weight: 600; }
+.missing { color: var(--muted); padding: var(--s5) 0; }
+footer { color: var(--muted); font-size: 0.8125rem; padding-top: var(--s5); line-height: 1.6; }
+footer a { color: var(--ink-2); }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--used); outline-offset: 2px; }
+@media (max-width: 760px) {
+  .page { padding: var(--s4); }
+  .win { grid-template-columns: 1fr; gap: var(--s3); }
+  .where { grid-template-columns: 1fr; }
+  header.top { flex-wrap: wrap; }
+  header.top .right { margin-left: 0; text-align: left; width: 100%; }
+}
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="top">
+    <h1>headroom</h1>
+    <span class="sub">how much of your AI coding quota is left</span>
+    <div class="right" id="updated">loading</div>
+  </header>
+  <main id="app"></main>
+<!--INITIAL-->
+  <footer>
+    Runs on your machine and reads local logs only. Percentages marked real come from Claude Code or Codex itself; estimates are labelled.
+    Made by <a href="https://t.me/qyyur">@qyyur</a>. <a href="https://github.com/iliyaghobady403-ops/headroom">Source on GitHub</a>, MIT licence.
+  </footer>
+</div>
+<script>
+(function () {
+  var app = document.getElementById("app");
+  var upd = document.getElementById("updated");
+  var tz = new URLSearchParams(location.search).get("tz") || undefined;
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function clock(ts, now, withDay) {
+    var o = { timeZone: tz, hour: "2-digit", minute: "2-digit", hourCycle: "h23" };
+    var t = new Date(ts).toLocaleTimeString("en-GB", o);
+    var same = new Date(ts).toLocaleDateString("en-CA", { timeZone: tz }) === new Date(now).toLocaleDateString("en-CA", { timeZone: tz });
+    if (same && !withDay) return t;
+    return new Date(ts).toLocaleDateString("en-GB", { timeZone: tz, weekday: "short" }) + " " + t;
+  }
+  function dur(ms) {
+    var m = Math.round(Math.abs(ms) / 60000);
+    if (m < 1) return "under a minute";
+    if (m < 60) return m + " min";
+    if (m < 2880) return Math.floor(m / 60) + " h " + (m % 60) + " min";
+    return Math.floor(m / 1440) + " d " + Math.floor((m % 1440) / 60) + " h";
+  }
+  function pct(p, d) { if (p == null) return "–"; return (p >= 100 || d === 0 ? Math.round(p) : p.toFixed(1)) + "%"; }
+  function tokens(n) { return n >= 1e9 ? (n / 1e9).toFixed(2) + "B" : n >= 1e6 ? (n / 1e6).toFixed(2) + "M" : n >= 1e3 ? (n / 1e3).toFixed(1) + "k" : String(n); }
+  function usd(n) { return n >= 100 ? "$" + n.toFixed(0) : "$" + n.toFixed(2); }
+  function sev(p) { return p == null ? "none" : p >= 90 ? "hot" : p >= 70 ? "warn" : "ok"; }
+
+  function chart(w, now) {
+    var W = 640, Hh = 150, L = 34, B = 20, T = 8;
+    if (!w.active) return '<svg viewBox="0 0 ' + W + ' ' + (Hh + B) + '" role="img" aria-label="Idle window"><text class="nodata" x="' + L + '" y="70">Idle. Your next message opens a fresh window.</text></svg>';
+    if (w.start == null || !w.series.length) return '<svg viewBox="0 0 ' + W + ' ' + (Hh + B) + '" role="img" aria-label="No percentage"><text class="nodata" x="' + L + '" y="70">No percentage for this window yet.</text></svg>';
+    var t0 = w.start, t1 = w.resetsAt || now;
+    var ymax = Math.max(100, w.projection.percentAtReset && w.projection.percentAtReset > 100 ? 110 : 100);
+    function x(t) { return L + ((t - t0) / (t1 - t0)) * (W - L - 6); }
+    function y(p) { return T + (1 - Math.min(p, ymax) / ymax) * (Hh - T); }
+    var s = '<svg viewBox="0 0 ' + W + ' ' + (Hh + B) + '" role="img" aria-label="' + esc(w.label + " usage over time") + '">';
+    [0, 50, 100].forEach(function (g) { s += '<line class="' + (g === 100 ? "limit" : "grid") + '" x1="' + L + '" x2="' + (W - 6) + '" y1="' + y(g) + '" y2="' + y(g) + '"/><text x="0" y="' + (y(g) + 4) + '">' + g + '%</text>'; });
+    var pts = w.series.map(function (p) { return [x(p[0]), y(p[1])]; });
+    var last = pts[pts.length - 1];
+    var line = pts.map(function (p, i) { return (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1); }).join(" ");
+    s += '<path class="area" d="' + line + ' L' + last[0].toFixed(1) + ' ' + y(0) + ' L' + pts[0][0].toFixed(1) + ' ' + y(0) + ' Z"/>';
+    s += '<path class="line" d="' + line + '"/>';
+    var pr = w.projection, used = w.usedPercent;
+    var pace = w.projectionPace === "average" ? w.burn.averagePercentPerHour : w.burn.percentPerHour;
+    if (used != null && pace > 0 && w.resetsAt) {
+      var endT = pr.beforeReset && pr.hitsLimitAt ? pr.hitsLimitAt : w.resetsAt;
+      var endP = pr.beforeReset ? 100 : pr.percentAtReset;
+      s += '<path class="proj' + (pr.beforeReset ? " hot" : "") + '" d="M' + x(now).toFixed(1) + ' ' + y(used).toFixed(1) + ' L' + x(endT).toFixed(1) + ' ' + y(endP).toFixed(1) + '"/>';
+      if (pr.beforeReset) s += '<circle class="hit" cx="' + x(endT).toFixed(1) + '" cy="' + y(100) + '" r="4"/><text x="' + Math.min(x(endT) + 8, W - 120) + '" y="' + (y(100) + 16) + '" style="fill:var(--hot)">100% at ' + clock(endT, now) + '</text>';
+    }
+    s += '<line class="now" x1="' + x(now) + '" x2="' + x(now) + '" y1="' + T + '" y2="' + y(0) + '"/>';
+    s += '<text x="' + L + '" y="' + (Hh + 16) + '">' + clock(t0, now, w.window === "weekly") + '</text>';
+    s += '<text x="' + (x(now) - 12) + '" y="' + (Hh + 16) + '" style="fill:var(--ink)">now</text>';
+    if (w.resetsAt) s += '<text x="' + (W - 6) + '" y="' + (Hh + 16) + '" text-anchor="end">reset ' + clock(w.resetsAt, now, w.window === "weekly") + '</text>';
+    return s + '</svg>';
+  }
+
+  function facts(w, now) {
+    var f = [];
+    if (w.basis === "real") f.push("<li><strong>Real reading</strong> " + (w.snapshotAgeMs != null && w.snapshotAgeMs > 90000 ? dur(w.snapshotAgeMs) + " ago" : "just now") + "</li>");
+    else if (w.basis === "calibrated") f.push("<li><strong>Estimate</strong> from your earlier real readings</li>");
+    else if (w.basis === "configured" && w.limit) f.push("<li>Of your configured " + (w.limit.unit === "usd" ? usd(w.limit.value) : w.limit.unit === "tokens" ? tokens(w.limit.value) + " tokens" : w.limit.value + " requests") + "</li>");
+    if (w.active && w.resetsAt) f.push("<li>Resets <strong>" + clock(w.resetsAt, now, w.window === "weekly") + "</strong>, in " + dur(w.resetsAt - now) + (w.resetKnown ? "" : " (estimated)") + "</li>");
+    if (w.active && w.burn.percentPerHour != null) f.push("<li>Burning <strong>" + w.burn.percentPerHour.toFixed(1) + "% an hour</strong> over the last " + w.burn.basedOnMinutes + " min" + (w.projectionPace === "average" && w.burn.averagePercentPerHour != null ? ", " + w.burn.averagePercentPerHour.toFixed(2) + "% an hour on average this week" : "") + "</li>");
+    else if (w.active && w.burn.costPerHour > 0) f.push("<li>Burning " + usd(w.burn.costPerHour) + " an hour (API-equivalent)</li>");
+    var pr = w.projection;
+    if (w.limitReached) f.push('<li class="alarm">Limit reached</li>');
+    else if (pr.beforeReset && pr.hitsLimitAt) f.push('<li class="alarm">At this pace you hit the limit at ' + clock(pr.hitsLimitAt, now, w.window === "weekly") + ", " + dur(w.resetsAt - pr.hitsLimitAt) + " before reset</li>");
+    else if (pr.percentAtReset != null) f.push("<li>On pace for " + pct(pr.percentAtReset, 0) + " at reset</li>");
+    return '<ul class="facts">' + f.join("") + "</ul>";
+  }
+
+  function shares(title, list) {
+    if (!list.length) return "";
+    return '<div><h3>' + title + '</h3>' + list.slice(0, 5).map(function (c) {
+      return '<div class="share"><span class="name" title="' + esc(c.key) + '">' + esc(c.label) + '</span><span class="val">' + pct(c.share * 100, 0) + '</span><span class="track"><i style="width:' + Math.max(1, Math.round(c.share * 100)) + '%"></i></span></div>';
+    }).join("") + "</div>";
+  }
+
+  function render(r) {
+    var now = r.generatedAt;
+    upd.innerHTML = (r.sampleData ? '<span class="sample">Sample data</span><br>' : "") + "Updated " + clock(now, now) + (tz ? " " + esc(tz) : "");
+    var html = "";
+    var found = r.agents.filter(function (a) { return a.found; });
+    if (!found.length) html = '<p class="missing">No Claude Code, Codex or Gemini CLI logs found. Run <code>headroom doctor</code> in a terminal to see where headroom looked.</p>';
+    found.forEach(function (a) {
+      html += '<section class="agent"><div class="agent-head"><h2>' + esc(a.name) + "</h2>";
+      html += '<span class="meta">' + (a.plan ? "plan " + esc(a.plan) + "&ensp;" : "") + (a.lastActivity ? "last activity " + clock(a.lastActivity, now, true) : "") + "</span></div>";
+      a.windows.forEach(function (w) {
+        var cls = w.usedPercent == null ? "none" : sev(w.usedPercent);
+        html += '<div class="win"><div><div class="label">' + esc(w.label) + '</div><div class="big ' + cls + '">' + (w.usedPercent == null ? "no % yet" : pct(w.usedPercent)) + "</div>" + facts(w, now) + "</div>";
+        html += '<div class="chart">' + chart(w, now) + "</div></div>";
+      });
+      var main = a.windows.filter(function (w) { return w.active && w.usage.events > 0; })[0];
+      if (main) {
+        html += '<div class="where">' + shares("Projects <span>" + (main.window === "5h" ? "this 5-hour window" : main.window === "weekly" ? "this week" : "today") + "</span>", main.top.projects) + shares("Models", main.top.models) + shares("Sessions", main.top.sessions) + "</div>";
+        html += '<p class="note">' + tokens(main.usage.tokens) + " tokens across " + main.usage.events + " responses, worth " + usd(main.usage.cost) + " at API list prices. Shares are weighted by that price, because an output token from a large model uses far more quota than a cached read.</p>";
+      }
+      a.windows.forEach(function (w) { if (w.basis === "none" && w.basisNote) html += '<p class="note">' + esc(w.label) + ": " + esc(w.basisNote.split("; ")[0]) + "</p>"; });
+      a.warnings.forEach(function (m) { html += '<p class="note"><b>Note</b> ' + esc(m) + "</p>"; });
+      html += "</section>";
+    });
+    app.innerHTML = html;
+  }
+  function load() {
+    fetch("api/report", { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+      .then(render).catch(function (e) { upd.textContent = "Could not load the report (" + e.message + "). Is headroom serve still running?"; });
+  }
+  var initial = document.getElementById("initial");
+  if (initial) { try { render(JSON.parse(initial.textContent)); } catch (e) { load(); } } else load();
+  setInterval(load, 15000);
+})();
+</script>
+</body>
+</html>

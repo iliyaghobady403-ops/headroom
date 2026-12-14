@@ -1,0 +1,61 @@
+{
+  "name": "headroom-quota",
+  "version": "1.0.0",
+  "description": "See how much of your Claude Code, Codex and Gemini CLI quota is left: real 5-hour and weekly %, burn rate, when you will hit the limit and what used it. Local, zero dependencies.",
+  "type": "module",
+  "bin": {
+    "headroom": "bin/headroom.js"
+  },
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "bin",
+    "dist",
+    "web",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "node --test --test-reporter=spec \"test/*.test.ts\"",
+    "screenshots": "node scripts/screenshots.mjs",
+    "prepare": "npm run build"
+  },
+  "keywords": [
+    "claude-code",
+    "codex",
+    "gemini-cli",
+    "usage",
+    "rate-limit",
+    "quota",
+    "ccusage",
+    "cli",
+    "monitor",
+    "anthropic",
+    "openai"
+  ],
+  "author": "qyyur (https://t.me/qyyur)",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/iliyaghobady403-ops/headroom.git"
+  },
+  "homepage": "https://github.com/iliyaghobady403-ops/headroom#readme",
+  "bugs": {
+    "url": "https://github.com/iliyaghobady403-ops/headroom/issues"
+  },
+  "devDependencies": {
+    "typescript": "^7.0.2",
+    "@types/node": "^26.6.12"
+  }
+}
